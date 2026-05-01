@@ -1,0 +1,38 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+    echo "Please login to see your charts.";
+    exit;
+}
+
+$userId = intval($_SESSION['user_id']); // sanitize user_id
+
+$mysqli = new mysqli('localhost', 'root', '', 'user_db'); // change credentials accordingly
+if ($mysqli->connect_errno) {
+    die("DB Connection failed: " . $mysqli->connect_error);
+}
+
+$result = $mysqli->query("SELECT image_path FROM user_charts WHERE user_id = $userId ORDER BY created_at DESC");
+
+$savedCharts = [];
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $savedCharts[] = $row['image_path'];
+    }
+}
+?>
+
+<h2>Your Saved Charts</h2>
+
+<?php if (count($savedCharts) === 0): ?>
+    <p>No saved charts yet.</p>
+<?php else: ?>
+    <div style="display:flex; flex-wrap: wrap; gap: 15px;">
+        <?php foreach ($savedCharts as $img): ?>
+            <div style="border:1px solid #ccc; padding:10px;">
+                <img src="<?= htmlspecialchars($img) ?>" alt="Saved Chart" style="max-width:200px; height:auto; display:block;">
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

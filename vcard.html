@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vCard QR Generator | ChartZone</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        :root {
+            --primary-color: #14aac4; --white-color: #ffffff; --dark-text: #2c3e50; --light-text: #495057;
+            --surface-bg: #ffffff; --page-bg: #f8f9fa; --border-color: #dee2e6;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: var(--page-bg); margin: 0; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        header { box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        header .container { display: flex; justify-content: space-between; align-items: center; }
+        .title-wrapper { display: flex; align-items: center; }
+        .menu-icon { cursor: pointer; padding: 10px; margin-right: 10px; }
+        .menu-icon .line { width: 28px; height: 3px; background-color: var(--dark-text); margin: 5px 0; }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 0; color: var(--light-text); }
+        nav { display: none; padding: 10px 20px; background-color: var(--surface-bg); border-bottom: 1px solid #e0e0e0; }
+        nav.nav-active { display: block; }
+        nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+        nav ul li a { text-decoration: none; color: var(--dark-text); padding: 12px 10px; display: block; border-radius: 5px; transition: background-color 0.2s; }
+        nav ul li a:hover { background-color: var(--page-bg); }
+        nav ul li a.active { color: var(--primary-color); font-weight: bold; }
+        .generator-section h2 { text-align: center; font-size: 2.5rem; color: var(--dark-text); margin: 30px 0 20px 0; }
+        .generator-layout { display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 30px; }
+        @media (min-width: 992px) { .generator-layout { grid-template-columns: 1fr 1fr; gap: 50px; } }
+        .controls-panel, .preview-panel { background-color: var(--surface-bg); padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.07); }
+        .preview-panel { position: sticky; top: 20px; text-align: center; }
+        .preview-panel h3 { margin-bottom: 20px; font-size: 1.5rem; color: var(--dark-text); }
+        .control-group { margin-bottom: 25px; }
+        .control-group h4 { font-size: 1.2rem; color: var(--primary-color); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--border-color); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--light-text); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(20, 170, 196, 0.2); }
+        #qr-code-preview { width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; }
+        .file-input-wrapper { border: 1px dashed var(--border-color); border-radius: 6px; padding: 15px; text-align: center; cursor: pointer; }
+        #logo-display-name { color: var(--light-text); }
+        input[type="file"] { display: none; }
+        .btn { background-color: var(--primary-color); color: var(--white-color); border: none; padding: 12px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center; }
+        
+        /* vCard Preview Styles */
+        .vcard-preview { background: #fff; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding: 20px; margin-top: 25px; text-align: center; border: 1px solid var(--border-color); }
+        #preview-photo-container { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; background: #eee; overflow: hidden; border: 3px solid var(--primary-color); }
+        #preview-photo { width: 100%; height: 100%; object-fit: cover; }
+        #preview-name { font-size: 1.4rem; font-weight: bold; color: var(--dark-text); margin: 0; }
+        #preview-title-company { color: var(--light-text); margin: 5px 0 0 0; }
+
+        footer { text-align: center; padding: 30px 0; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header><div class="container"><div class="title-wrapper"><div class="menu-icon" id="menu-toggle"><div class="line"></div><div class="line"></div><div class="line"></div></div><h1>ChartZone</h1></div><p>Generate QR codes for anything in seconds</p></div></header>
+    <nav id="main-nav"><div class="container"><ul><li><a href="../index.php">Home</a></li><li><a href="url.html">URL</a></li><li><a href="pdf.html">PDF</a></li><li><a href="vcard.html" class="active">vCard</a></li><li><a href="video.html">Video</a></li><li><a href="image.html">Image</a></li><li><a href="social.html">Social Media</a></li><li><a href="audio.html">Audio</a></li></ul></div></nav>
+
+    <main class="container">
+        <section class="generator-section">
+            <h2>vCard QR Generator</h2>
+            <div class="generator-layout">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h4>Contact Details</h4>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="vcard-fname">First Name</label><input type="text" id="vcard-fname" placeholder="John"></div>
+                            <div class="form-group"><label for="vcard-lname">Last Name</label><input type="text" id="vcard-lname" placeholder="Doe"></div>
+                            <div class="form-group"><label for="vcard-company">Company</label><input type="text" id="vcard-company" placeholder="ChartZone Inc."></div>
+                            <div class="form-group"><label for="vcard-title">Job Title</label><input type="text" id="vcard-title" placeholder="Developer"></div>
+                            <div class="form-group"><label for="vcard-phone">Phone</label><input type="tel" id="vcard-phone" placeholder="+123456789"></div>
+                            <div class="form-group"><label for="vcard-email">Email</label><input type="email" id="vcard-email" placeholder="john.doe@chart.zone"></div>
+                            <div class="form-group full-width"><label for="vcard-website">Website</label><input type="url" id="vcard-website" placeholder="https://chart.zone"></div>
+                            <div class="form-group full-width"><label for="vcard-address">Address</label><textarea id="vcard-address" rows="3" placeholder="123 Innovation Dr, Tech City, TX 75001"></textarea></div>
+                            <div class="form-group full-width"><label for="vcard-photo-input" class="file-input-wrapper">Click to add a profile picture</label><input type="file" id="vcard-photo-input" accept="image/png, image/jpeg"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group"><h4>QR Code Styling</h4><div class="form-grid"><div class="form-group"><label for="qrPattern">Dot Style</label><select id="qrPattern"><option value="square">Squares</option><option value="rounded" selected>Rounded</option><option value="dots">Dots</option></select></div><div class="form-group"><label for="qrCornerSquare">Corner Style</label><select id="qrCornerSquare"><option value="">Square</option><option value="extra-rounded" selected>Extra Rounded</option><option value="dot">Dot</option></select></div><div class="form-group"><label for="qrColor">Foreground</label><input type="color" id="qrColor" value="#000000"></div><div class="form-group"><label for="qrBgColor">Background</label><input type="color" id="qrBgColor" value="#ffffff"></div><div class="form-group full-width"><label for="logo-file-input" class="file-input-wrapper"><span id="logo-display-name">Click to add a QR code logo</span></label><input type="file" id="logo-file-input" accept="image/png, image/jpeg"></div></div></div>
+                </div>
+                
+                <div class="preview-panel">
+                    <h3>Preview</h3>
+                    <div id="qr-code-preview"></div>
+                    <div class="vcard-preview">
+                        <div id="preview-photo-container"><img id="preview-photo" src=""></div>
+                        <h3 id="preview-name">John Doe</h3>
+                        <p id="preview-title-company">Developer at ChartZone Inc.</p>
+                    </div>
+                    <button id="downloadBtn" class="btn" style="margin-top:20px;">Download QR Code</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><div class="container"><p>&copy; 2025 ChartZone. All rights reserved.</p></div></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Hamburger Menu Logic ---
+            const menuToggle = document.getElementById('menu-toggle');
+            const mainNav = document.getElementById('main-nav');
+            if (menuToggle && mainNav) { menuToggle.addEventListener('click', () => { mainNav.classList.toggle('nav-active'); }); }
+
+            // --- vCard & QR Elements ---
+            const allControls = document.querySelectorAll('#vcard-fname, #vcard-lname, #vcard-company, #vcard-title, #vcard-phone, #vcard-email, #vcard-website, #vcard-address, #qrColor, #qrBgColor, #qrPattern, #qrCornerSquare');
+            const vcardPhotoInput = document.getElementById('vcard-photo-input');
+            const logoFileInput = document.getElementById('logo-file-input');
+            const logoDisplayName = document.getElementById('logo-display-name');
+            const downloadBtn = document.getElementById('downloadBtn');
+            // Preview Elements
+            const previewPhoto = document.getElementById('preview-photo');
+            const previewName = document.getElementById('preview-name');
+            const previewTitleCompany = document.getElementById('preview-title-company');
+
+            let vcardPhotoBase64 = null;
+            let logoImage = null;
+
+            const qrCode = new QRCodeStyling({ width: 300, height: 300, type: 'svg', image: '', dotsOptions: {}, backgroundOptions: {}, cornersSquareOptions: {}, imageOptions: { crossOrigin: 'anonymous', margin: 5 } });
+            qrCode.append(document.getElementById('qr-code-preview'));
+            
+            const updateVCardPreview = () => {
+                const fname = document.getElementById('vcard-fname').value;
+                const lname = document.getElementById('vcard-lname').value;
+                const title = document.getElementById('vcard-title').value;
+                const company = document.getElementById('vcard-company').value;
+
+                previewName.textContent = `${fname} ${lname}`.trim() || 'Your Name';
+                let titleCompanyText = [title, company].filter(Boolean).join(' at ');
+                previewTitleCompany.textContent = titleCompanyText || 'Job Title & Company';
+            };
+
+            const updateQRCode = () => {
+                const vcard = `BEGIN:VCARD
+VERSION:3.0
+N:${document.getElementById('vcard-lname').value};${document.getElementById('vcard-fname').value};;;
+FN:${document.getElementById('vcard-fname').value} ${document.getElementById('vcard-lname').value}
+ORG:${document.getElementById('vcard-company').value}
+TITLE:${document.getElementById('vcard-title').value}
+TEL;TYPE=WORK,VOICE:${document.getElementById('vcard-phone').value}
+EMAIL:${document.getElementById('vcard-email').value}
+URL:${document.getElementById('vcard-website').value}
+ADR;TYPE=WORK:;;${document.getElementById('vcard-address').value.replace(/\n/g, ';')};;;;
+${vcardPhotoBase64 ? 'PHOTO;ENCODING=b;TYPE=JPEG:' + vcardPhotoBase64 : ''}
+END:VCARD`;
+
+                qrCode.update({
+                    data: vcard,
+                    dotsOptions: { color: document.getElementById('qrColor').value, type: document.getElementById('qrPattern').value },
+                    backgroundOptions: { color: document.getElementById('qrBgColor').value },
+                    cornersSquareOptions: { type: document.getElementById('qrCornerSquare').value || undefined },
+                    image: logoImage
+                });
+                updateVCardPreview();
+            };
+            
+            const handleFileRead = (event, isVCardPhoto) => {
+                const file = event.target.files[0];
+                if (!file) {
+                    if (isVCardPhoto) { vcardPhotoBase64 = null; previewPhoto.src = ''; } 
+                    else { logoImage = null; logoDisplayName.textContent = 'Click to add a QR code logo'; }
+                    updateQRCode();
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    if (isVCardPhoto) {
+                        previewPhoto.src = reader.result;
+                        vcardPhotoBase64 = reader.result.split(',')[1]; // Get only the Base64 part
+                    } else {
+                        logoImage = reader.result;
+                        logoDisplayName.textContent = file.name;
+                    }
+                    updateQRCode();
+                };
+                reader.readAsDataURL(file);
+            };
+
+            // --- Event Listeners ---
+            allControls.forEach(control => control.addEventListener('input', updateQRCode));
+            vcardPhotoInput.addEventListener('change', (e) => handleFileRead(e, true));
+            logoFileInput.addEventListener('change', (e) => handleFileRead(e, false));
+            downloadBtn.addEventListener('click', () => qrCode.download({ name: 'chartzone-vcard-qr', extension: 'png' }));
+            
+            // Initial render
+            updateQRCode();
+        });
+    </script>
+</body>
+</html>

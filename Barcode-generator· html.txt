@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Barcode Studio — Tailwind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JsBarcode for EAN/UPC/Code128 and other linear codes -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <!-- bwip-js for GS1 DataBar (browser build) -->
+  <script src="https://unpkg.com/bwip-js/dist/bwip-js-min.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Barcode Studio</h1>
+      <p class="text-sm text-gray-600">Choose a barcode on the left — preview + download on the right</p>
+    </header>
+
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Left column: categories and subtypes -->
+      <aside class="col-span-4 bg-white p-4 rounded-lg shadow-sm">
+        <div class="space-y-4">
+          <label class="block text-sm font-medium">Data (what will be encoded)</label>
+          <textarea id="dataInput" class="w-full border rounded p-2 h-24" placeholder="Enter barcode data (e.g. 0123456789012 or ABC-123)">01234567890128</textarea>
+
+          <label class="block text-sm font-medium">Category</label>
+          <div class="bg-gray-50 border rounded">
+            <select id="categorySelect" class="w-full p-3 bg-transparent" aria-label="Category">
+              <option value="eanupc">EAN / UPC</option>
+              <option value="linear">Linear Codes</option>
+              <option value="gs1databar">GS1 DataBar</option>
+            </select>
+          </div>
+
+          <label class="block text-sm font-medium">Subtype</label>
+          <div class="bg-gray-50 border rounded">
+            <select id="subtypeSelect" class="w-full p-3 bg-transparent" aria-label="Subtype">
+              <!-- populated by JS -->
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="generateBtn" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Generate</button>
+            <button id="downloadBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Download</button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <button id="settingsBtn" class="p-2 rounded hover:bg-gray-100" title="Settings">
+                <!-- gear icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0a1.724 1.724 0 002.583 1.01c.862-.64 2.06.23 1.6 1.185a1.724 1.724 0 00.49 1.903c.66.66.66 1.732 0 2.392a1.724 1.724 0 00-.49 1.903c.46.955-.738 1.825-1.6 1.185a1.724 1.724 0 00-2.583 1.01c-.3.921-1.603.921-1.902 0a1.724 1.724 0 00-2.583-1.01c-.862.64-2.06-.23-1.6-1.185a1.724 1.724 0 00-.49-1.903c-.66-.66-.66-1.732 0-2.392a1.724 1.724 0 00.49-1.903c-.46-.955.738-1.825 1.6-1.185.98.73 2.4.07 2.583-1.01z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+              <div class="text-xs text-gray-500">Preview settings</div>
+            </div>
+            <div class="text-xs text-gray-500">Format: <span id="formatLabel">PNG</span></div>
+          </div>
+
+          <!-- Settings panel (hidden by default) -->
+          <div id="settingsPanel" class="mt-3 p-3 border rounded bg-gray-50 hidden">
+            <div class="space-y-3">
+              <label class="block text-xs font-medium">Barcode color</label>
+              <input id="colorInput" type="color" value="#000000" class="w-full h-10 p-0 border-0 bg-transparent" />
+
+              <label class="block text-xs font-medium">Background color</label>
+              <input id="bgInput" type="color" value="#ffffff" class="w-full h-10 p-0 border-0 bg-transparent" />
+
+              <label class="block text-xs font-medium">Show human readable text</label>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-2"><input id="hrOn" type="radio" name="hr" checked /> Yes</label>
+                <label class="flex items-center gap-2"><input id="hrOff" type="radio" name="hr" /> No</label>
+              </div>
+
+              <label class="block text-xs font-medium">Image format</label>
+              <select id="imageFormat" class="w-full p-2 bg-white border rounded">
+                <option value="png">PNG</option>
+                <option value="svg">SVG</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- Right column: preview -->
+      <main class="col-span-8">
+        <div class="bg-white p-6 rounded-lg shadow-sm flex flex-col h-full">
+          <div class="flex items-start justify-between">
+            <h2 class="text-lg font-semibold">Preview</h2>
+            <div class="text-sm text-gray-500">Live preview updates when you click <span class="font-medium">Generate</span></div>
+          </div>
+
+          <div class="mt-6 flex-1 flex items-center justify-center border rounded p-6 bg-gray-50">
+            <!-- We will show either an svg or a canvas depending on generator -->
+            <div id="previewWrap" class="w-full flex items-center justify-center">
+              <div id="svgContainer"></div>
+              <canvas id="bwipCanvas" style="display:none"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-gray-600">Tip: For EAN/UPC use numeric-only data of the correct length (EAN-13 = 13 digits, EAN-8 = 8 digits, UPC-A = 12 digits).</div>
+            <div class="flex items-center gap-3">
+              <button id="copyDataBtn" class="text-xs px-3 py-1 border rounded">Copy Data</button>
+              <button id="downloadBtn2" class="text-xs px-3 py-1 bg-indigo-600 text-white rounded">Download</button>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Subtype lists for each category
+    const types = {
+      eanupc: [
+        { id: 'ean13', label: 'EAN-13 (13 digits)' },
+        { id: 'ean8', label: 'EAN-8 (8 digits)' },
+        { id: 'upca', label: 'UPC-A (12 digits)' }
+      ],
+      linear: [
+        { id: 'code128', label: 'Code 128' },
+        { id: 'code39', label: 'Code 39' },
+        { id: 'itf', label: 'ITF / Interleaved 2 of 5' }
+      ],
+      gs1databar: [
+        { id: 'databarlimited', label: 'GS1 DataBar Limited' },
+        { id: 'databaromni', label: 'GS1 DataBar Stacked Omni' },
+        { id: 'databarexp', label: 'GS1 DataBar Expanded' }
+      ]
+    };
+
+    const categorySelect = document.getElementById('categorySelect');
+    const subtypeSelect = document.getElementById('subtypeSelect');
+    const dataInput = document.getElementById('dataInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const downloadBtn2 = document.getElementById('downloadBtn2');
+    const svgContainer = document.getElementById('svgContainer');
+    const bwipCanvas = document.getElementById('bwipCanvas');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const colorInput = document.getElementById('colorInput');
+    const bgInput = document.getElementById('bgInput');
+    const hrOn = document.getElementById('hrOn');
+    const imageFormat = document.getElementById('imageFormat');
+    const formatLabel = document.getElementById('formatLabel');
+
+    // Populate subtype select initially
+    function populateSubtypes(cat) {
+      subtypeSelect.innerHTML = '';
+      types[cat].forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.label;
+        subtypeSelect.appendChild(opt);
+      });
+    }
+    populateSubtypes(categorySelect.value);
+
+    categorySelect.addEventListener('change', () => {
+      populateSubtypes(categorySelect.value);
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+    });
+
+    imageFormat.addEventListener('change', () => {
+      formatLabel.textContent = imageFormat.value.toUpperCase();
+    });
+
+    // Helper: clear preview
+    function clearPreview() {
+      svgContainer.innerHTML = '';
+      bwipCanvas.style.display = 'none';
+      const ctx = bwipCanvas.getContext && bwipCanvas.getContext('2d');
+      if (ctx) ctx.clearRect(0,0,bwipCanvas.width,bwipCanvas.height);
+    }
+
+    // Generate barcode based on category/subtype
+    async function generateBarcode() {
+      const cat = categorySelect.value;
+      const subtype = subtypeSelect.value;
+      const data = dataInput.value.trim();
+      const color = colorInput.value || '#000';
+      const bgcolor = bgInput.value || '#fff';
+      const includeText = hrOn.checked;
+
+      clearPreview();
+
+      if (cat === 'eanupc') {
+        // Use JsBarcode for EAN/UPC
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('id','previewSvg');
+        svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        svgContainer.appendChild(svg);
+
+        const options = {
+          format: subtype === 'ean13' ? 'ean13' : (subtype === 'ean8' ? 'ean8' : 'upc'),
+          lineColor: color,
+          background: bgcolor,
+          displayValue: includeText,
+          margin: 10,
+          width: 2,
+          height: 80,
+        };
+
+        try {
+          JsBarcode(svg, data, options);
+        } catch (e) {
+          svgContainer.innerHTML = '<div class="text-red-600">Error generating barcode: '+e.message+'</div>';
+        }
+
+      } else if (cat === 'linear') {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('id','previewSvg');
+        svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        svgContainer.appendChild(svg);
+
+        let fmt = 'code128';
+        if (subtype === 'code39') fmt = 'code39';
+        if (subtype === 'itf') fmt = 'itf';
+
+        const options = {
+          format: fmt,
+          lineColor: color,
+          background: bgcolor,
+          displayValue: includeText,
+          margin: 10,
+          width: 2,
+          height: 80,
+        };
+
+        try {
+          JsBarcode(svg, data, options);
+        } catch (e) {
+          svgContainer.innerHTML = '<div class="text-red-600">Error: '+e.message+'</div>';
+        }
+
+      } else if (cat === 'gs1databar') {
+        // Use bwip-js to draw GS1 DataBar variants on canvas
+        bwipCanvas.style.display = 'block';
+        const ctx = bwipCanvas.getContext('2d');
+        // size the canvas
+        bwipCanvas.width = 400;
+        bwipCanvas.height = 120;// bwip-js encoder mapping (use bwip encoder names, not 'gs1-databar-...')
+        const map = {
+          databarlimited:   'databarlimited',
+          databaromni:      'databaromni',
+          databarexp:       'databarexpanded',
+          databarstacked:   'databarstacked'
+        };
+        const sym = map[subtype] || 'databarlimited';
+
+        try {
+          // bwip-js options: textxalign center etc.
+          bwipjs.toCanvas(bwipCanvas, {
+            bcid: sym,
+            text: data,
+            includetext: includeText,
+            backgroundcolor: bgcolor.replace('#',''),
+            scale: 3,
+            barcolor: color.replace('#',''),
+            padding: 10
+          });
+        } catch (e) {
+          svgContainer.innerHTML = '<div class="text-red-600">bwip-js error: '+e.message+'</div>';
+          bwipCanvas.style.display = 'none';
+        }
+      }
+    }
+
+    generateBtn.addEventListener('click', generateBarcode);
+
+    // Download logic: convert SVG or Canvas to PNG / SVG
+    function downloadPNG(filename = 'barcode.png') {
+      const svg = document.querySelector('#previewSvg');
+      if (svg) {
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const img = new Image();
+        const svgBlob = new Blob([svgStr], {type: 'image/svg+xml;charset=utf-8'});
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width || 600;
+          canvas.height = img.height || 150;
+          const ctx = canvas.getContext('2d');
+          // fill background
+          ctx.fillStyle = document.getElementById('bgInput').value;
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function(blob) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          });
+        };
+        img.src = url;
+      } else if (bwipCanvas.style.display !== 'none') {
+        bwipCanvas.toBlob(function(blob){
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+      } else {
+        alert('Nothing to download — generate a barcode first.');
+      }
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      const fmt = imageFormat.value;
+      if (fmt === 'svg') {
+        const svg = document.querySelector('#previewSvg');
+        if (!svg) return alert('SVG not available. Generate first.');
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const blob = new Blob([svgStr], {type: 'image/svg+xml;charset=utf-8'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'barcode.svg';
+        document.body.appendChild(a);
+        a.click(); a.remove();
+      } else {
+        downloadPNG('barcode.png');
+      }
+    });
+
+    // bottom right download
+    downloadBtn2.addEventListener('click', () => {
+      const fmt = imageFormat.value;
+      if (fmt === 'svg') {
+        const svg = document.querySelector('#previewSvg');
+        if (!svg) return alert('SVG not available. Generate first.');
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const blob = new Blob([svgStr], {type: 'image/svg+xml;charset=utf-8'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'barcode.svg';
+        document.body.appendChild(a);
+        a.click(); a.remove();
+      } else {
+        downloadPNG('barcode.png');
+      }
+    });
+
+    document.getElementById('copyDataBtn').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(dataInput.value);
+        alert('Data copied to clipboard');
+      }catch(e){
+        alert('Could not copy: '+e.message);
+      }
+    });
+
+    // Generate an initial barcode on load
+    window.addEventListener('load', () => {
+      generateBarcode();
+    });
+  </script>
+</body>
+</html>
+z

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media QR Code Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #14AAC4);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 1000px;
+            padding: 30px;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .social-inputs {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-group i {
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 10px;
+            color: #333;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+        
+        .platform-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .platform-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .platform-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-3px);
+        }
+        
+        .platform-btn.active {
+            background: #6a11cb;
+            color: white;
+        }
+        
+        .platform-btn i {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .qr-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: #f8f9ff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            margin: 0 auto;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+            margin: 10px;
+            width: 200px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.6);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .status {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .success {
+            background-color: #e6f7ee;
+            color: #2ecc71;
+        }
+        
+        .error {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+        }
+        
+        .instructions {
+            background-color: #fff0e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #e67e22;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: #666;
+        }
+        
+        .social-color.facebook { color: #3b5998; }
+        .social-color.twitter { color: #1da1f2; }
+        .social-color.instagram { 
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .social-color.linkedin { color: #0077b5; }
+        .social-color.youtube { color: #ff0000; }
+        .social-color.tiktok { color: #000000; }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+            
+            .platform-btn {
+                min-width: 100px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Social Media QR Code Generator</h1>
+        <p class="description">Enter your social media handles and generate QR codes to share your profiles</p>
+        
+        <div class="left-panel">
+            <div class="platform-selector">
+                <button class="platform-btn active" data-platform="facebook">
+                    <i class="fab fa-facebook social-color facebook"></i>
+                    <span>Facebook</span>
+                </button>
+                <button class="platform-btn" data-platform="twitter">
+                    <i class="fab fa-twitter social-color twitter"></i>
+                    <span>Twitter</span>
+                </button>
+                <button class="platform-btn" data-platform="instagram">
+                    <i class="fab fa-instagram social-color instagram"></i>
+                    <span>Instagram</span>
+                </button>
+                <button class="platform-btn" data-platform="linkedin">
+                    <i class="fab fa-linkedin social-color linkedin"></i>
+                    <span>LinkedIn</span>
+                </button>
+                <button class="platform-btn" data-platform="youtube">
+                    <i class="fab fa-youtube social-color youtube"></i>
+                    <span>YouTube</span>
+                </button>
+                <button class="platform-btn" data-platform="tiktok">
+                    <i class="fab fa-tiktok social-color tiktok"></i>
+                    <span>TikTok</span>
+                </button>
+            </div>
+            
+            <div class="social-inputs">
+                <div class="input-group">
+                    <i class="fab fa-facebook social-color facebook"></i>
+                    <input type="text" id="facebookInput" placeholder="Facebook username (e.g., yourname)" value="">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fab fa-twitter social-color twitter"></i>
+                    <input type="text" id="twitterInput" placeholder="Twitter username (e.g., yourname)" value="">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fab fa-instagram social-color instagram"></i>
+                    <input type="text" id="instagramInput" placeholder="Instagram username (e.g., yourname)" value="">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fab fa-linkedin social-color linkedin"></i>
+                    <input type="text" id="linkedinInput" placeholder="LinkedIn username (e.g., yourname)" value="">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fab fa-youtube social-color youtube"></i>
+                    <input type="text" id="youtubeInput" placeholder="YouTube channel ID or username" value="">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fab fa-tiktok social-color tiktok"></i>
+                    <input type="text" id="tiktokInput" placeholder="TikTok username (e.g., yourname)" value="">
+                </div>
+            </div>
+            
+            <div id="status"></div>
+            
+            
+            
+            <button id="generateBtn" class="btn">Generate QR Code</button>
+        </div>
+        
+        <div class="right-panel">
+            <div class="qr-container" id="qrContainer">
+                <h2>Your Social Media QR Code</h2>
+                <div id="qrcode"></div>
+                <p id="platformName" style="margin: 10px 0; font-weight: 500;"></p>
+                <button id="downloadBtn" class="btn">Download QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const qrContainer = document.getElementById('qrContainer');
+            const statusDiv = document.getElementById('status');
+            const qrcodeDiv = document.getElementById('qrcode');
+            const platformNameEl = document.getElementById('platformName');
+            const platformButtons = document.querySelectorAll('.platform-btn');
+            
+            let currentPlatform = 'facebook';
+            let currentUrl = '';
+            
+            // Set up platform selection
+            platformButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    platformButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentPlatform = this.getAttribute('data-platform');
+                });
+            });
+            
+            // Generate QR code
+            generateBtn.addEventListener('click', function() {
+                const usernameInput = document.getElementById(`${currentPlatform}Input`);
+                const username = usernameInput.value.trim();
+                
+                if (!username) {
+                    showStatus(`Please enter your ${currentPlatform} username`, 'error');
+                    return;
+                }
+                
+                // Generate URL based on platform
+                switch(currentPlatform) {
+                    case 'facebook':
+                        currentUrl = `https://www.facebook.com/${username}`;
+                        break;
+                    case 'twitter':
+                        currentUrl = `https://twitter.com/${username}`;
+                        break;
+                    case 'instagram':
+                        currentUrl = `https://www.instagram.com/${username}`;
+                        break;
+                    case 'linkedin':
+                        currentUrl = `https://www.linkedin.com/in/${username}`;
+                        break;
+                    case 'youtube':
+                        // YouTube can be tricky - try both patterns
+                        if (username.startsWith('@')) {
+                            currentUrl = `https://www.youtube.com/${username}`;
+                        } else if (username.startsWith('UC')) {
+                            currentUrl = `https://www.youtube.com/channel/${username}`;
+                        } else {
+                            currentUrl = `https://www.youtube.com/user/${username}`;
+                        }
+                        break;
+                    case 'tiktok':
+                        currentUrl = `https://www.tiktok.com/@${username}`;
+                        break;
+                }
+                
+                // Clear previous QR code
+                qrcodeDiv.innerHTML = '';
+                
+                // Create a canvas element for the QR code
+                const canvas = document.createElement('canvas');
+                qrcodeDiv.appendChild(canvas);
+                
+                // Generate new QR code
+                try {
+                    QRCode.toCanvas(canvas, currentUrl, {
+                        width: 250,
+                        margin: 2,
+                        color: {
+                            dark: '#333333',
+                            light: '#ffffff'
+                        }
+                    }, function(error) {
+                        if (error) {
+                            console.error('QR Code generation error:', error);
+                            showStatus('Error generating QR code. Please try again.', 'error');
+                        } else {
+                            showStatus('QR code generated successfully!', 'success');
+                            qrContainer.style.display = 'block';
+                            platformNameEl.textContent = `Platform: ${currentPlatform.charAt(0).toUpperCase() + currentPlatform.slice(1)}`;
+                        }
+                    });
+                } catch (error) {
+                    console.error('QR Code generation error:', error);
+                    showStatus('Error generating QR code. Please try again.', 'error');
+                }
+            });
+            
+            // Download QR code
+            downloadBtn.addEventListener('click', function() {
+                const canvas = qrcodeDiv.querySelector('canvas');
+                if (!canvas) {
+                    showStatus('Please generate a QR code first', 'error');
+                    return;
+                }
+                
+                try {
+                    const usernameInput = document.getElementById(`${currentPlatform}Input`);
+                    const username = usernameInput.value.trim();
+                    
+                    const link = document.createElement('a');
+                    link.download = `${currentPlatform}-${username}-qrcode.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showStatus('QR code downloaded successfully!', 'success');
+                } catch (error) {
+                    showStatus('Error downloading QR code: ' + error, 'error');
+                }
+            });
+            
+            // Show status message
+            function showStatus(message, type) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+        });
+    </script>
+</body>
+</html>

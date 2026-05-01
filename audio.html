@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio to QR Code Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #14AAC4);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 900px;
+            padding: 30px;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .upload-container {
+            border: 3px dashed #6e8efb;
+            border-radius: 15px;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            background-color: #f0f4ff;
+            text-align: center;
+        }
+        
+        .upload-container:hover {
+            border-color: #a777e3;
+            background-color: #e8eeff;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: #6e8efb;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+        }
+        
+        .file-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(110, 142, 251, 0.6);
+        }
+        
+        .file-info {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #777;
+        }
+        
+        .audio-player {
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .qr-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: #f0f4ff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            margin: 0 auto;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #14AAC4);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(110, 142, 251, 0.6);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .status {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .success {
+            background-color: #e6f7ee;
+            color: #2ecc71;
+        }
+        
+        .error {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+        }
+        
+        .instructions {
+            background-color: #fff0e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #e67e22;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .upload-container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Audio to QR Code Generator</h1>
+        <p class="description">Upload an audio file and generate a QR code that links to your audio</p>
+        
+        <div class="left-panel">
+            <div class="upload-container">
+                <div class="upload-icon">🎵</div>
+                <input type="file" id="audioFile" accept="audio/*" class="file-input">
+                <label for="audioFile" class="file-label">Choose Audio File</label>
+                <p class="file-info">MP3, WAV, OGG files supported (max 10MB)</p>
+            </div>
+            
+            <div id="status"></div>
+            
+            <audio id="audioPlayer" class="audio-player" controls></audio>
+            
+            
+            
+            <button id="generateBtn" class="btn" disabled>Generate QR Code</button>
+        </div>
+        
+        <div class="right-panel">
+            <div class="qr-container" id="qrContainer">
+                <h2>Your Audio QR Code</h2>
+                <div id="qrcode"></div>
+                <button id="downloadBtn" class="btn">Download QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audioFileInput = document.getElementById('audioFile');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const audioPlayer = document.getElementById('audioPlayer');
+            const qrContainer = document.getElementById('qrContainer');
+            const statusDiv = document.getElementById('status');
+            const qrcodeDiv = document.getElementById('qrcode');
+            
+            let audioUrl = null;
+            let audioFileName = '';
+            
+            // Handle file selection
+            audioFileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                
+                if (!file) return;
+                
+                // Check if file is an audio file
+                if (!file.type.startsWith('audio/')) {
+                    showStatus('Please select an audio file (MP3, WAV, OGG, etc.)', 'error');
+                    resetUI();
+                    return;
+                }
+                
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    showStatus('File size too large. Please select a file smaller than 10MB.', 'error');
+                    resetUI();
+                    return;
+                }
+                
+                // Create object URL for the audio file
+                audioUrl = URL.createObjectURL(file);
+                audioFileName = file.name;
+                
+                // Set audio player source
+                audioPlayer.src = audioUrl;
+                audioPlayer.style.display = 'block';
+                
+                // Enable generate button
+                generateBtn.disabled = false;
+                
+                showStatus(`"${file.name}" uploaded successfully! Click "Generate QR Code" to create your QR code.`, 'success');
+            });
+            
+            // Generate QR code
+            generateBtn.addEventListener('click', function() {
+                if (!audioUrl) {
+                    showStatus('Please upload an audio file first', 'error');
+                    return;
+                }
+                
+                // Clear previous QR code
+                qrcodeDiv.innerHTML = '';
+                
+                // Create a canvas element for the QR code
+                const canvas = document.createElement('canvas');
+                qrcodeDiv.appendChild(canvas);
+                
+                // Generate new QR code
+                try {
+                    QRCode.toCanvas(canvas, audioUrl, {
+                        width: 250,
+                        margin: 2,
+                        color: {
+                            dark: '#333333',
+                            light: '#ffffff'
+                        }
+                    }, function(error) {
+                        if (error) {
+                            console.error('QR Code generation error:', error);
+                            showStatus('Error generating QR code. Please try again.', 'error');
+                        } else {
+                            showStatus('QR code generated successfully!', 'success');
+                            qrContainer.style.display = 'block';
+                        }
+                    });
+                } catch (error) {
+                    console.error('QR Code generation error:', error);
+                    showStatus('Error generating QR code. Please try again.', 'error');
+                }
+            });
+            
+            // Download QR code
+            downloadBtn.addEventListener('click', function() {
+                const canvas = qrcodeDiv.querySelector('canvas');
+                if (!canvas) {
+                    showStatus('Please generate a QR code first', 'error');
+                    return;
+                }
+                
+                try {
+                    const link = document.createElement('a');
+                    link.download = `${audioFileName.split('.')[0]}-qrcode.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showStatus('QR code downloaded successfully!', 'success');
+                } catch (error) {
+                    showStatus('Error downloading QR code: ' + error, 'error');
+                }
+            });
+            
+            // Show status message
+            function showStatus(message, type) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+            
+            // Reset UI
+            function resetUI() {
+                audioUrl = null;
+                audioPlayer.style.display = 'none';
+                generateBtn.disabled = true;
+                qrContainer.style.display = 'none';
+                if (audioFileInput.value) {
+                    audioFileInput.value = '';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

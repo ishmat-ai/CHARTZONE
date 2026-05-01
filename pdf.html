@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF QR Generator | ChartZone</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        /* In-page styles for the new generator layout */
+        :root {
+            --primary-color: #14aac4;
+            --white-color: #ffffff;
+            --dark-text: #2c3e50;
+            --light-text: #495057;
+            --surface-bg: #ffffff;
+            --page-bg: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--page-bg);
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- START: Header and Hamburger Menu CSS --- */
+        header {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        .menu-icon {
+            cursor: pointer;
+            padding: 10px;
+            margin-right: 10px;
+        }
+        .menu-icon .line {
+            width: 28px;
+            height: 3px;
+            background-color: var(--dark-text);
+            margin: 5px 0;
+        }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 0; color: var(--light-text); }
+        nav {
+            display: none;
+            padding: 10px 20px;
+            background-color: var(--surface-bg);
+            border-bottom: 1px solid #e0e0e0;
+        }
+        nav.nav-active { display: block; }
+        nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+        nav ul li a { text-decoration: none; color: var(--dark-text); padding: 12px 10px; display: block; border-radius: 5px; transition: background-color 0.2s; }
+        nav ul li a:hover { background-color: var(--page-bg); }
+        nav ul li a.active { color: var(--primary-color); font-weight: bold; }
+        /* --- END: Header and Hamburger Menu CSS --- */
+
+        .generator-section h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--dark-text);
+            margin: 30px 0 20px 0;
+        }
+
+        .generator-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .generator-layout {
+                grid-template-columns: 1fr 1fr;
+                gap: 50px;
+            }
+        }
+
+        .controls-panel, .preview-panel {
+            background-color: var(--surface-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .preview-panel { position: sticky; top: 20px; text-align: center; }
+        .preview-panel h3 { margin-bottom: 20px; font-size: 1.5rem; color: var(--dark-text); }
+        .control-group { margin-bottom: 25px; }
+        .control-group h4 { font-size: 1.2rem; color: var(--primary-color); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--border-color); }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--light-text); }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(20, 170, 196, 0.2); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        input[type="color"] { height: 45px; padding: 5px; border-radius: 6px; }
+        #qr-code-preview { width: 100%; max-width: 350px; margin: 0 auto; aspect-ratio: 1 / 1; }
+        .file-input-wrapper { border: 1px dashed var(--border-color); border-radius: 6px; padding: 15px; text-align: center; cursor: pointer; }
+        .file-input-wrapper:hover { border-color: var(--primary-color); }
+        #logo-display-name, #pdf-display-name { color: var(--light-text); font-style: italic; }
+        input[type="file"] { display: none; }
+        .btn { background-color: var(--primary-color); color: var(--white-color); border: none; padding: 12px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; display: block; width: 100%; text-align: center; }
+        .btn:hover { background-color: #1193a9; }
+        .radio-group label { display: inline-block; margin-right: 15px; }
+        footer { text-align: center; padding: 30px 0; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="title-wrapper">
+                <div class="menu-icon" id="menu-toggle"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+                <h1>ChartZone</h1>
+            </div>
+            <p>Generate QR codes for anything in seconds</p>
+        </div>
+    </header>
+
+    <nav id="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="../index.php">Home</a></li><li><a href="url.html">URL</a></li><li><a href="pdf.html" class="active">PDF</a></li>
+                <li><a href="vcard.html">vCard</a></li><li><a href="video.html">Video</a></li><li><a href="image.html">Image</a></li><li><a href="social.html">Social Media</a></li><li><a href="audio.html">Audio</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="generator-section">
+            <h2>PDF QR Code Generator</h2>
+            <div class="generator-layout">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h4>Content</h4>
+                        <div class="form-group">
+                            <label>Choose PDF Source:</label>
+                            <div class="radio-group">
+                                <input type="radio" id="pdf-source-upload" name="pdf-source" value="upload" checked>
+                                <label for="pdf-source-upload">Upload PDF</label>
+                                <input type="radio" id="pdf-source-url" name="pdf-source" value="url">
+                                <label for="pdf-source-url">From URL</label>
+                            </div>
+                        </div>
+                        <div id="upload-section" class="form-group">
+                            <label for="pdf-file-input" class="file-input-wrapper">
+                                <span id="pdf-display-name">Click to choose a PDF...</span>
+                            </label>
+                            <input type="file" id="pdf-file-input" accept=".pdf">
+                        </div>
+                        <div id="url-section" class="form-group" style="display: none;">
+                            <label for="pdf-url-input">Enter PDF URL:</label>
+                            <input type="url" id="pdf-url-input" placeholder="https://example.com/document.pdf">
+                        </div>
+                    </div>
+
+                    <div class="control-group"><h4>Styling</h4><div class="options-grid"><div class="form-group"><label for="qrPattern">Dot Style</label><select id="qrPattern"><option value="square">Squares</option><option value="dots">Dots</option><option value="rounded" selected>Rounded</option><option value="extra-rounded">Extra Rounded</option><option value="classy">Classy</option><option value="classy-rounded">Classy Rounded</option></select></div><div class="form-group"><label for="qrCornerSquare">Corner Style</label><select id="qrCornerSquare"><option value="">Square</option><option value="dot">Dot</option><option value="extra-rounded" selected>Extra Rounded</option></select></div></div></div>
+                    <div class="control-group"><h4>Colors</h4><div class="options-grid"><div class="form-group"><label for="qrColor">Foreground</label><input type="color" id="qrColor" value="#000000"></div><div class="form-group"><label for="qrBgColor">Background</label><input type="color" id="qrBgColor" value="#ffffff"></div></div></div>
+                    <div class="control-group"><h4>Logo</h4><div class="form-group"><label for="logo-file-input" class="file-input-wrapper"><span id="logo-display-name">Click to choose a logo...</span></label><input type="file" id="logo-file-input" accept="image/png, image/jpeg, image/svg+xml"></div></div>
+                </div>
+                
+                <div class="preview-panel">
+                    <h3>Preview</h3><div id="qr-code-preview"></div><br><button id="downloadBtn" class="btn">Download QR Code</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container"><p>&copy; 2025 ChartZone. All rights reserved.</p></div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Hamburger Menu Logic ---
+            const menuToggle = document.getElementById('menu-toggle');
+            const mainNav = document.getElementById('main-nav');
+            if (menuToggle && mainNav) {
+                menuToggle.addEventListener('click', () => {
+                    mainNav.classList.toggle('nav-active');
+                });
+            }
+
+            // --- QR Code Generator Logic ---
+            const allStylingControls = document.querySelectorAll('#qrColor, #qrBgColor, #qrPattern, #qrCornerSquare');
+            const downloadBtn = document.getElementById('downloadBtn');
+            // PDF source elements
+            const pdfSourceUploadRadio = document.getElementById('pdf-source-upload');
+            const pdfSourceUrlRadio = document.getElementById('pdf-source-url');
+            const uploadSection = document.getElementById('upload-section');
+            const urlSection = document.getElementById('url-section');
+            const pdfFileInput = document.getElementById('pdf-file-input');
+            const pdfUrlInput = document.getElementById('pdf-url-input');
+            const pdfDisplayName = document.getElementById('pdf-display-name');
+            // Logo elements
+            const logoFileInput = document.getElementById('logo-file-input');
+            const logoDisplayName = document.getElementById('logo-display-name');
+            
+            let logoImage = null;
+            let qrCodeData = "https://chartzone.com"; // Default data
+
+            const qrCode = new QRCodeStyling({ width: 350, height: 350, type: 'svg', data: qrCodeData, image: '', dotsOptions: { color: '#000000', type: 'rounded' }, backgroundOptions: { color: '#ffffff' }, cornersSquareOptions: { type: 'extra-rounded' }, imageOptions: { crossOrigin: 'anonymous', margin: 10 } });
+            qrCode.append(document.getElementById('qr-code-preview'));
+            
+            const updateQRCode = () => {
+                // Determine the data for the QR code based on the selected source
+                if (pdfSourceUrlRadio.checked) {
+                    qrCodeData = pdfUrlInput.value || "https://chartzone.com";
+                } else {
+                    // For uploads, use a placeholder. The real URL comes from the backend.
+                    const file = pdfFileInput.files[0];
+                    if (file) {
+                        qrCodeData = `File selected: ${file.name}. Your QR code will link to this file after server upload.`;
+                    } else {
+                        qrCodeData = "Please select a PDF file to upload.";
+                    }
+                }
+                
+                qrCode.update({
+                    data: qrCodeData,
+                    dotsOptions: { color: document.getElementById('qrColor').value, type: document.getElementById('qrPattern').value },
+                    backgroundOptions: { color: document.getElementById('qrBgColor').value },
+                    cornersSquareOptions: { type: document.getElementById('qrCornerSquare').value || undefined },
+                    image: logoImage
+                });
+            };
+
+            // --- Event Listeners ---
+            
+            // Switch between Upload and URL
+            pdfSourceUploadRadio.addEventListener('change', () => {
+                uploadSection.style.display = 'block';
+                urlSection.style.display = 'none';
+                updateQRCode();
+            });
+            pdfSourceUrlRadio.addEventListener('change', () => {
+                uploadSection.style.display = 'none';
+                urlSection.style.display = 'block';
+                updateQRCode();
+            });
+
+            // Update on content change
+            pdfUrlInput.addEventListener('input', updateQRCode);
+            pdfFileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                pdfDisplayName.textContent = file ? file.name : 'Click to choose a PDF...';
+                updateQRCode();
+            });
+            
+            // Update on styling/color/logo change
+            allStylingControls.forEach(control => control.addEventListener('input', updateQRCode));
+            logoFileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onloadend = () => { logoImage = reader.result; logoDisplayName.textContent = file.name; updateQRCode(); };
+                reader.readAsDataURL(file);
+            });
+            
+            downloadBtn.addEventListener('click', () => {
+                 if (pdfSourceUrlRadio.checked && !pdfUrlInput.value.trim()) {
+                    alert('Please enter a PDF URL first!');
+                    return;
+                }
+                if (pdfSourceUploadRadio.checked && !pdfFileInput.files[0]) {
+                     alert('Please select a PDF file first!');
+                     return;
+                }
+                qrCode.download({ name: 'chartzone-pdf-qr', extension: 'png' });
+            });
+
+            // Initial render
+            updateQRCode();
+        });
+    </script>
+</body>
+</html>

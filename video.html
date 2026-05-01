@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video QR Generator | ChartZone</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        :root {
+            --primary-color: #14aac4; --white-color: #ffffff; --dark-text: #2c3e50; --light-text: #495057;
+            --surface-bg: #ffffff; --page-bg: #f8f9fa; --border-color: #dee2e6;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: var(--page-bg); margin: 0; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        header { box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        header .container { display: flex; justify-content: space-between; align-items: center; }
+        .title-wrapper { display: flex; align-items: center; }
+        .menu-icon { cursor: pointer; padding: 10px; margin-right: 10px; }
+        .menu-icon .line { width: 28px; height: 3px; background-color: var(--dark-text); margin: 5px 0; }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 0; color: var(--light-text); }
+        nav { display: none; padding: 10px 20px; background-color: var(--surface-bg); border-bottom: 1px solid #e0e0e0; }
+        nav.nav-active { display: block; }
+        nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+        nav ul li a { text-decoration: none; color: var(--dark-text); padding: 12px 10px; display: block; border-radius: 5px; transition: background-color 0.2s; }
+        nav ul li a:hover { background-color: var(--page-bg); }
+        nav ul li a.active { color: var(--primary-color); font-weight: bold; }
+        .generator-section h2 { text-align: center; font-size: 2.5rem; color: var(--dark-text); margin: 30px 0 20px 0; }
+        .generator-layout { display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 30px; }
+        @media (min-width: 992px) { .generator-layout { grid-template-columns: 1fr 1fr; gap: 50px; } }
+        .controls-panel, .preview-panel { background-color: var(--surface-bg); padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.07); }
+        .preview-panel { position: sticky; top: 20px; text-align: center; }
+        .preview-panel h3 { margin-bottom: 20px; font-size: 1.5rem; color: var(--dark-text); }
+        .control-group { margin-bottom: 25px; }
+        .control-group h4 { font-size: 1.2rem; color: var(--primary-color); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--border-color); }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--light-text); }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(20, 170, 196, 0.2); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        input[type="color"] { height: 45px; padding: 5px; border-radius: 6px; }
+        #qr-code-preview { width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; }
+        .file-input-wrapper { border: 1px dashed var(--border-color); border-radius: 6px; padding: 15px; text-align: center; cursor: pointer; }
+        #logo-display-name { color: var(--light-text); }
+        input[type="file"] { display: none; }
+        .btn { background-color: var(--primary-color); color: var(--white-color); border: none; padding: 12px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center; }
+        .radio-group label { display: inline-block; margin-right: 15px; }
+        .video-preview-container { margin-top: 25px; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+        .video-preview-container iframe { width: 100%; height: 100%; border: none; }
+        footer { text-align: center; padding: 30px 0; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header><div class="container"><div class="title-wrapper"><div class="menu-icon" id="menu-toggle"><div class="line"></div><div class="line"></div><div class="line"></div></div><h1>ChartZone</h1></div><p>Generate QR codes for anything in seconds</p></div></header>
+    <nav id="main-nav"><div class="container"><ul><li><a href="../index.php">Home</a></li><li><a href="url.html">URL</a></li><li><a href="pdf.html">PDF</a></li></li><li><a href="vcard.html">vCard</a></li><li><a href="video.html" class="active">Video</a></li><li><a href="image.html">Image</a></li><li><a href="social.html">Social Media</a></li><li><a href="audio.html">Audio</a></li></ul></div></nav>
+
+    <main class="container">
+        <section class="generator-section">
+            <h2>Video QR Generator</h2>
+            <div class="generator-layout">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h4>Video Source</h4>
+                        <div class="form-group radio-group">
+                            <input type="radio" id="source-youtube" name="video-source" value="youtube"><label for="source-youtube">YouTube</label>
+                           <!-- <input type="radio" id="source-vimeo" name="video-source" value="vimeo"><label for="source-vimeo">Vimeo</label>
+                            <input type="radio" id="source-url" name="video-source" value="url"><label for="source-url">Direct URL</label> -->
+                        </div>
+                        <div id="youtube-section" class="form-group"><label for="youtube-url">YouTube URL or ID</label><input type="text" id="youtube-url" placeholder="e.g., https://youtu.be/dQw4w9WgXcQ"></div>
+                        <div id="vimeo-section" class="form-group" style="display: none;"><label for="vimeo-url">Vimeo URL or ID</label><input type="text" id="vimeo-url" placeholder="e.g., 249638383"></div>
+                        <div id="url-section" class="form-group" style="display: none;"><label for="direct-url">Video URL (.mp4, .webm)</label><input type="url" id="direct-url" placeholder="https://example.com/video.mp4"></div>
+                    </div>
+                    
+                    <div class="control-group"><h4>QR Code Styling</h4><div class="options-grid"><div class="form-group"><label for="qrPattern">Dot Style</label><select id="qrPattern"><option value="square">Squares</option><option value="rounded" selected>Rounded</option><option value="dots">Dots</option></select></div><div class="form-group"><label for="qrCornerSquare">Corner Style</label><select id="qrCornerSquare"><option value="">Square</option><option value="extra-rounded" selected>Extra Rounded</option><option value="dot">Dot</option></select></div></div></div>
+                    <div class="control-group"><h4>Colors & Logo</h4><div class="options-grid"><div class="form-group"><label for="qrColor">Foreground</label><input type="color" id="qrColor" value="#000000"></div><div class="form-group"><label for="qrBgColor">Background</label><input type="color" id="qrBgColor" value="#ffffff"></div></div><div class="form-group" style="margin-top:15px;"><label for="logo-file-input" class="file-input-wrapper"><span id="logo-display-name">Click to add a QR code logo</span></label><input type="file" id="logo-file-input" accept="image/png, image/jpeg"></div></div>
+                </div>
+                
+                <div class="preview-panel">
+                    <h3>Preview</h3>
+                    <div id="qr-code-preview"></div>
+                    <div class="video-preview-container">
+                        <iframe id="video-preview-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                    </div>
+                    <button id="downloadBtn" class="btn" style="margin-top:20px;">Download QR Code</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><div class="container"><p>&copy; 2025 ChartZone. All rights reserved.</p></div></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Hamburger Menu Logic ---
+            const menuToggle = document.getElementById('menu-toggle');
+            const mainNav = document.getElementById('main-nav');
+            if (menuToggle && mainNav) { menuToggle.addEventListener('click', () => { mainNav.classList.toggle('nav-active'); }); }
+
+            // --- QR & Video Elements ---
+            const allControls = document.querySelectorAll('input[name="video-source"], #youtube-url, #vimeo-url, #direct-url, #qrColor, #qrBgColor, #qrPattern, #qrCornerSquare');
+            const sections = { youtube: document.getElementById('youtube-section'), vimeo: document.getElementById('vimeo-section'), url: document.getElementById('url-section') };
+            const videoPreviewIframe = document.getElementById('video-preview-iframe');
+            const logoFileInput = document.getElementById('logo-file-input');
+            const logoDisplayName = document.getElementById('logo-display-name');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            let logoImage = null;
+
+            const qrCode = new QRCodeStyling({ width: 300, height: 300, type: 'svg', image: '', dotsOptions: {}, backgroundOptions: {}, cornersSquareOptions: {}, imageOptions: { crossOrigin: 'anonymous', margin: 5 } });
+            qrCode.append(document.getElementById('qr-code-preview'));
+            
+            const updateVideoPreview = (source, videoId) => {
+                let embedUrl = '';
+                if (source === 'youtube' && videoId) {
+                    embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                } else if (source === 'vimeo' && videoId) {
+                    embedUrl = `https://player.vimeo.com/video/${videoId}`;
+                }
+                videoPreviewIframe.src = embedUrl;
+            };
+
+            const updateQRCode = () => {
+                const source = document.querySelector('input[name="video-source"]:checked').value;
+                let finalUrl = '';
+                let videoId = '';
+
+                Object.values(sections).forEach(s => s.style.display = 'none');
+                sections[source].style.display = 'block';
+
+                if (source === 'youtube') {
+                    const input = document.getElementById('youtube-url').value;
+                    const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+                    const match = input.match(youtubeRegex);
+                    videoId = match ? match[1] : input;
+                    if(videoId) finalUrl = `https://www.youtube.com/watch?v=${videoId}`;
+                } else if (source === 'vimeo') {
+                    const input = document.getElementById('vimeo-url').value;
+                    const vimeoRegex = /(?:https?:\/\/)?(?:www\.)?vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^\/]*)\/videos\/|album\/(?:\d+)\/video\/|)?(\d+)/;
+                    const match = input.match(vimeoRegex);
+                    videoId = match ? match[1] : input;
+                    if(videoId) finalUrl = `https://vimeo.com/${videoId}`;
+                } else {
+                    finalUrl = document.getElementById('direct-url').value;
+                }
+
+                qrCode.update({
+                    data: finalUrl || 'https://chart.zone',
+                    dotsOptions: { color: document.getElementById('qrColor').value, type: document.getElementById('qrPattern').value },
+                    backgroundOptions: { color: document.getElementById('qrBgColor').value },
+                    cornersSquareOptions: { type: document.getElementById('qrCornerSquare').value || undefined },
+                    image: logoImage
+                });
+                
+                updateVideoPreview(source, videoId);
+            };
+
+            // --- Event Listeners ---
+            allControls.forEach(control => control.addEventListener('input', updateQRCode));
+            logoFileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) { logoImage = null; logoDisplayName.textContent = 'Click to add a QR code logo'; updateQRCode(); return; }
+                const reader = new FileReader();
+                reader.onloadend = () => { logoImage = reader.result; updateQRCode(); };
+                reader.readAsDataURL(file);
+            });
+            downloadBtn.addEventListener('click', () => qrCode.download({ name: 'chartzone-video-qr', extension: 'png' }));
+            
+            // Initial render
+            updateQRCode();
+        });
+    </script>
+</body>
+</html>
+
